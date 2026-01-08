@@ -1,0 +1,6 @@
+[versions]
+# ... existing versions ...
+gmailApi = "v1-rev20240520-2.0.0"
+
+[libraries]# ... existing libraries ...
+google-api-services-gmail = { group = "com.google.apis", name = "google-api-services-gmail", version.ref = "gmailApi" }
