@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
         try {
             val account = completedTask.getResult(ApiException::class.java)
             account?.let {
-                Log.d("MainActivity", "Signed In: ${it.email}") // You will see email in Logcat
+                Log.d("MainActivity", "Signed In: ${it.email}")
 
                 setContent {
                     EmailCategorizerTheme {

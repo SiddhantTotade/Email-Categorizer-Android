@@ -1,6 +1,7 @@
 package com.example.emailcategorizer
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,11 +17,11 @@ import kotlinx.coroutines.launch
 fun HomeScreen(context: Context) {
     val scope = rememberCoroutineScope()
     var emails by remember { mutableStateOf(listOf<Email>()) }
-    var isLoading by remember { mutableStateOf(true) } // initially true
+    var isLoading by remember { mutableStateOf(true) }
 
-    // Fetch emails automatically on first composition
     LaunchedEffect(Unit) {
         emails = fetchEmails(context)
+        Log.d("HomeScreen", "Fetched emails: $emails")
         isLoading = false
     }
 
