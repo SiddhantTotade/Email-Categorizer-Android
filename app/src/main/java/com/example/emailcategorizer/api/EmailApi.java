@@ -1,16 +1,16 @@
 package com.example.emailcategorizer.api;
 
-import com.example.emailcategorizer.model.Email;
-import java.util.List;
+import com.example.emailcategorizer.model.GmailPageResponse;
+
 import retrofit2.Call;
 import retrofit2.http.GET;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
-public interface EmailApi<Email> {
+public interface EmailApi {
 
     @GET("/api/emails/{userId}")
-    Call<List<Email>> getEmails(
+    Call<GmailPageResponse> getEmails(
             @Path("userId") String userId,
             @Query("pageToken") String pageToken
     );

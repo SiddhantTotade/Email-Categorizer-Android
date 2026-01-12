@@ -1,3 +1,5 @@
+package com.example.emailcategorizer.repository;
+
 import com.example.emailcategorizer.api.CategoryApi;
 import com.example.emailcategorizer.network.RetrofitClient;
 

@@ -14,7 +14,7 @@ android {
     defaultConfig {
         applicationId = "com.example.emailcategorizer"
         minSdk = 27
-        targetSdk = 36
+        targetSdk = 34
         versionCode = 1
         versionName = "1.0"
 
@@ -41,6 +41,10 @@ android {
         compose = true
     }
 
+    composeOptions{
+        kotlinCompilerExtensionVersion ="1.5.15"
+    }
+
     packaging{
         resources{
             excludes += setOf(
@@ -64,14 +68,12 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.appcompat)
-
     implementation("com.google.android.gms:play-services-auth:21.4.0")
-
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
-
     implementation("com.google.api-client:google-api-client-android:2.2.0")
-
+    implementation("androidx.compose.runtime:runtime-livedata:1.6.8")
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

@@ -4,48 +4,50 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-
-import com.example.emailcategorizer.repository.CategoryRepository;
-import com.example.emailcategorizer.Email;
+import com.example.emailcategorizer.model.Email;
+import com.example.emailcategorizer.model.GmailPageResponse;
+import com.example.emailcategorizer.repository.EmailRepository;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class EmailViewModel extends ViewModel {
-    private final CategoryRepository repository = new CategoryRepository();
 
-    private final MutableLiveData<List<Email>> emailsLiveData = new MutableLiveData<>(new ArrayList<>());
-    private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(true);
+    private final EmailRepository repository = new EmailRepository();
 
-    public LiveData<List<Email>> getEmailsLiveData() {
-        return emailsLiveData;
+    private final MutableLiveData<List<Email>> emails = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
+
+    public LiveData<List<Email>> getEmails() {
+        return emails;
     }
 
-    public LiveData<Boolean> getIsLoading() {
-        return isLoading;
+    public LiveData<Boolean> isLoading() {
+        return loading;
     }
 
-    // Fetch emails from backend
-    public void fetchEmails() {
-        isLoading.setValue(true);
-        repository.getAllEmails().enqueue(new Callback<List<Email>>() {
+    public void fetchEmails(String userId) {
+        loading.setValue(true);
+
+        repository.getEmails(userId, null).enqueue(new Callback<GmailPageResponse>() {
             @Override
-            public void onResponse(Call<List<Email>> call, Response<List<Email>> response) {
+            public void onResponse(Call<GmailPageResponse> call, Response<GmailPageResponse> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    emailsLiveData.setValue(response.body());
+                    emails.setValue(response.body().emails);
                 } else {
-                    emailsLiveData.setValue(new ArrayList<>());
+                    emails.setValue(new ArrayList<>());
                 }
-                isLoading.setValue(false);
+                loading.setValue(false);
             }
 
             @Override
-            public void onFailure(Call<List<Email>> call, Throwable t) {
-                emailsLiveData.setValue(new ArrayList<>());
-                isLoading.setValue(false);
+            public void onFailure(Call<GmailPageResponse> call, Throwable t) {
+                emails.setValue(new ArrayList<>());
+                loading.setValue(false);
             }
         });
     }
