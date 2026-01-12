@@ -1,26 +1,25 @@
 package com.example.emailcategorizer
 
-import android.util.Log
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
+import com.example.emailcategorizer.ui.theme.EmailCategorizerTheme
+import com.google.android.gms.auth.GoogleAuthUtil
 import com.google.android.gms.auth.api.signin.*
 import com.google.android.gms.common.api.ApiException
-import com.example.emailcategorizer.ui.theme.EmailCategorizerTheme
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
-import com.google.android.gms.tasks.Task
 import com.google.android.gms.common.api.Scope
-
+import com.google.android.gms.tasks.Task
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var googleSignInClient: GoogleSignInClient
-    private var isSignedIn by mutableStateOf(false)
+    private var accessToken by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,14 +42,13 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             EmailCategorizerTheme {
-                if (isSignedIn) {
-                    HomeScreen(userId = "me")
+                if (accessToken != null) {
+                    // Pass the Gmail OAuth token to your HomeScreen
+                    HomeScreen(accessToken = accessToken!!)
                 } else {
                     Greeting(
                         name = "Android",
-                        onSignInClick = {
-                            signInLauncher.launch(googleSignInClient.signInIntent)
-                        }
+                        onSignInClick = { signInLauncher.launch(googleSignInClient.signInIntent) }
                     )
                 }
             }
@@ -59,11 +57,27 @@ class MainActivity : ComponentActivity() {
 
     private fun handleSignInResult(task: Task<GoogleSignInAccount>) {
         try {
-            task.getResult(ApiException::class.java)
-            isSignedIn = true
+            val account = task.getResult(ApiException::class.java)!!
+            Log.d("MainActivity", "Signed in as ${account.email}")
+
+            // Get Gmail OAuth access token in a background thread
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val scope = "oauth2:https://www.googleapis.com/auth/gmail.readonly"
+                    val token =
+                        account.account?.let { GoogleAuthUtil.getToken(applicationContext, it, scope) }
+                    Log.d("MainActivity", "Access token: $token")
+
+                    // Update state on the main thread
+                    runOnUiThread { accessToken = token }
+
+                } catch (e: Exception) {
+                    Log.e("MainActivity", "Failed to get access token", e)
+                }
+            }
+
         } catch (e: ApiException) {
             Log.e("MainActivity", "Sign-In failed", e)
         }
     }
 }
-

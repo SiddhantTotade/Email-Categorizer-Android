@@ -9,7 +9,7 @@ public class RetrofitClient {
     public static Retrofit getClient() {
         if (retrofit == null) {
             retrofit = new Retrofit.Builder()
-                    .baseUrl("http://10.217.162.24:8080/")
+                    .baseUrl("http://10.10.196.40:8080/")
                     .addConverterFactory(GsonConverterFactory.create())
                     .build();
         }

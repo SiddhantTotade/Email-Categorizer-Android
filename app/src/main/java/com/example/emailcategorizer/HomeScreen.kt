@@ -9,41 +9,30 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.emailcategorizer.viewmodel.EmailViewModel
 
 @Composable
-fun HomeScreen(
-    viewModel: EmailViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
-) {
-    val emails by viewModel.emails.observeAsState(emptyList())
-    val isLoading by viewModel.isLoading.observeAsState(true)
+fun HomeScreen(accessToken: String) {
 
-    LaunchedEffect(Unit) {
-        viewModel.fetchEmails("me")
+    val viewModel: EmailViewModel = viewModel()
+
+    val emails by viewModel.getEmails().observeAsState(emptyList())
+    val loading by viewModel.isLoading().observeAsState(false)
+
+    LaunchedEffect(accessToken) {
+        viewModel.fetchEmails(accessToken)
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-
-        Text(
-            text = "Your Emails",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(16.dp)
-        )
-
-        if (isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
+    Column {
+        if (loading) {
+            Text("Loading emails...")
         } else {
-            LazyColumn(
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            LazyColumn {
                 items(emails) { email ->
-                    EmailCard(email)
+                    Text("From: ${email.from}")
+                    Text("Subject: ${email.subject}")
+                    Divider()
                 }
             }
         }

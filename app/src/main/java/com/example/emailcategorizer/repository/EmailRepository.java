@@ -1,20 +1,17 @@
 package com.example.emailcategorizer.repository;
 
-import com.example.emailcategorizer.api.EmailApi;
 import com.example.emailcategorizer.model.GmailPageResponse;
-import com.example.emailcategorizer.network.RetrofitClient;
 
 import retrofit2.Call;
+import retrofit2.http.GET;
+import retrofit2.http.Header;
+import retrofit2.http.Query;
 
-public class EmailRepository {
+public interface EmailRepository {
 
-    private final EmailApi api;
-
-    public EmailRepository() {
-        api = RetrofitClient.getClient().create(EmailApi.class);
-    }
-
-    public Call<GmailPageResponse> getEmails(String userId, String pageToken) {
-        return api.getEmails(userId, pageToken);
-    }
+    @GET("users/me/messages")
+    Call<GmailPageResponse> getEmails(
+            @Header("Authorization") String authHeader,
+            @Query("pageToken") String pageToken
+    );
 }
