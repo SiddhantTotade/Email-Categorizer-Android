@@ -1,3 +1,4 @@
+// Greeting.kt
 package com.example.emailcategorizer
 
 import androidx.compose.foundation.layout.*
@@ -30,17 +31,10 @@ fun Greeting(
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = {
-                println("Button Clicked")
-                onSignInClick()
-                      },
-            modifier = Modifier
-                .size(72.dp),
+            onClick = onSignInClick,
+            modifier = Modifier.size(72.dp),
             shape = MaterialTheme.shapes.small,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.White
-            ),
-            elevation = ButtonDefaults.buttonElevation(6.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color.White),
             contentPadding = PaddingValues(0.dp)
         ) {
             Icon(
@@ -50,6 +44,5 @@ fun Greeting(
                 modifier = Modifier.size(40.dp)
             )
         }
-
     }
 }
