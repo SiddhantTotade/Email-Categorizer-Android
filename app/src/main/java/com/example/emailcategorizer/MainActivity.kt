@@ -15,6 +15,7 @@ import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.example.emailcategorizer.auth.AuthManager;
 
 class MainActivity : ComponentActivity() {
 
@@ -43,7 +44,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             EmailCategorizerTheme {
                 if (accessToken != null) {
-                    HomeScreen(accessToken = accessToken!!)
+                    HomeScreen()
                 } else {
                     Greeting(
                         name = "Android",
@@ -65,9 +66,12 @@ class MainActivity : ComponentActivity() {
                     val token = account.account?.let {
                         GoogleAuthUtil.getToken(applicationContext, it, scope)
                     }
-                    Log.d("MainActivity", "Access token: $token")
-
-                    launch(Dispatchers.Main) { accessToken = token }
+                    if (!token.isNullOrEmpty()) {
+                        AuthManager.setToken(token)
+                        launch(Dispatchers.Main) { accessToken = token }
+                    } else {
+                        Log.e("MainActivity", "Access token is null")
+                    }
 
                 } catch (e: Exception) {
                     Log.e("MainActivity", "Failed to get access token", e)
