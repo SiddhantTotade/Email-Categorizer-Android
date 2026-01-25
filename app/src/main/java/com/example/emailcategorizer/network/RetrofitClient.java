@@ -23,7 +23,7 @@ public class RetrofitClient {
                         if (token != null) {
                             request = request.newBuilder()
                                     .addHeader("Authorization", "Bearer " + token)
-                                    .build();
+                                     .build();
                         }
 
                         return chain.proceed(request);
