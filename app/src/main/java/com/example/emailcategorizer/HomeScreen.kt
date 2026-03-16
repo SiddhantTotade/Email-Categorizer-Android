@@ -23,44 +23,28 @@ fun HomeScreen() {
     val isPaging by viewModel.isPaging().observeAsState(false)
 
     LaunchedEffect(Unit) {
-        viewModel.fetchEmails(false)
+        viewModel.fetchInitialEmails()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        when {
-            isLoading && emails.isEmpty() -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            }
-            emails.isEmpty() -> {
-                Text("No emails found", modifier = Modifier.align(Alignment.Center))
-            }
-            else -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(12.dp)
-                ) {
-                    itemsIndexed(emails) { index, email ->
-                        EmailCard(email)
+    LazyColumn {
+        itemsIndexed(emails) { index, email ->
+            EmailCard(email)
 
-                        if (index == emails.lastIndex && viewModel.hasNextPage() && !isPaging) {
-                            LaunchedEffect(emails.size) {
-                                viewModel.fetchEmails(true)
-                            }
-                        }
-                    }
+            if (index == emails.lastIndex && viewModel.hasNextPage() && !isPaging) {
+                LaunchedEffect(emails.size) {
+                    viewModel.fetchMoreEmails()
+                }
+            }
+        }
 
-                    if (isPaging) {
-                        item {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().padding(12.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator(Modifier.size(24.dp))
-                            }
-                        }
-                    }
+        if (isPaging) {
+            item {
+                Box(modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(24.dp))
                 }
             }
         }
     }
+
 }
